@@ -29,6 +29,7 @@ MAX_FOLLOW_UPS = int(os.environ.get("MAX_FOLLOW_UPS", 2))
 SENDER = os.environ.get("SENDER_NAME", "Roy")
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 CAMPAIGN = os.environ.get("INSTANTLY_CAMPAIGN_ID", "")
+LEAD_PAGES = 1000  # 100,000 campaign leads
 GUIDE = (HERE / "FOLLOW_UP.md").read_text() if (HERE / "FOLLOW_UP.md").exists() else ""
 
 PROPS = ["email", "firstname", "lastname", "jobtitle", "company", "industry", "city", "country",
@@ -142,7 +143,18 @@ def update(contact_id, props):
 
 def sync_replies():
     """Instantly stops the sequence on a reply; copy that reply into HubSpot so the CRM agrees."""
-    leads = instantly("POST", "/leads/list", {"campaign": CAMPAIGN, "limit": 100}).get("items", [])
+    # Instantly returns at most 100 leads a page, oldest first, and every follow-up adds a lead to the
+    # campaign, so the newest replies are on the last pages. The cap is there so a bad cursor cannot loop for ever.
+    leads, after = [], None
+    for _ in range(LEAD_PAGES):
+        page = instantly("POST", "/leads/list", {"campaign": CAMPAIGN, "limit": 100,
+                                                 **({"starting_after": after} if after else {})})
+        leads += page.get("items") or []
+        after = page.get("next_starting_after")
+        if not after:
+            break
+    else:
+        print(f"  read {LEAD_PAGES} pages of Instantly leads and stopped: replies after them are not copied")
     replied = [l["email"] for l in leads if (l.get("email_reply_count") or 0) > 0]
     for email in replied:
         found = hubspot("POST", "/crm/v3/objects/contacts/search", {"filterGroups": [{"filters": [
