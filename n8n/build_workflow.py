@@ -50,6 +50,7 @@ return leads.filter(l => (l.email_reply_count || 0) > 0).map(l => ({ json: { ema
 
 SEARCH_BODY = """={{ JSON.stringify({
   filterGroups: [{ filters: [
+    { propertyName: 'email', operator: 'HAS_PROPERTY' },
     { propertyName: 'notes_last_contacted', operator: 'LT', value: Date.now() - %s.followUpAfterDays * 86400000 },
     { propertyName: 'ai_followup_status', operator: 'NOT_IN', values: ['replied', 'meeting', 'deal', 'unsubscribed', 'customer', 'finished'] }
   ] }],

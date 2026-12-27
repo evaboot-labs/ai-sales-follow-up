@@ -229,7 +229,7 @@
         "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  filterGroups: [{ filters: [\n    { propertyName: 'notes_last_contacted', operator: 'LT', value: Date.now() - $('Your settings').first().json.followUpAfterDays * 86400000 },\n    { propertyName: 'ai_followup_status', operator: 'NOT_IN', values: ['replied', 'meeting', 'deal', 'unsubscribed', 'customer', 'finished'] }\n  ] }],\n  properties: ['email', 'firstname', 'lastname', 'jobtitle', 'company', 'industry', 'city', 'country', 'lifecyclestage',\n    'notes_last_contacted', 'hs_sales_email_last_replied', 'hs_latest_meeting_activity', 'num_associated_deals',\n    'hs_email_optout', 'ai_followup_count'],\n  sorts: [{ propertyName: 'notes_last_contacted', direction: 'ASCENDING' }],\n  limit: 100\n}) }}"
+        "jsonBody": "={{ JSON.stringify({\n  filterGroups: [{ filters: [\n    { propertyName: 'email', operator: 'HAS_PROPERTY' },\n    { propertyName: 'notes_last_contacted', operator: 'LT', value: Date.now() - $('Your settings').first().json.followUpAfterDays * 86400000 },\n    { propertyName: 'ai_followup_status', operator: 'NOT_IN', values: ['replied', 'meeting', 'deal', 'unsubscribed', 'customer', 'finished'] }\n  ] }],\n  properties: ['email', 'firstname', 'lastname', 'jobtitle', 'company', 'industry', 'city', 'country', 'lifecyclestage',\n    'notes_last_contacted', 'hs_sales_email_last_replied', 'hs_latest_meeting_activity', 'num_associated_deals',\n    'hs_email_optout', 'ai_followup_count'],\n  sorts: [{ propertyName: 'notes_last_contacted', direction: 'ASCENDING' }],\n  limit: 100\n}) }}"
       },
       "credentials": {
         "hubspotAppToken": {

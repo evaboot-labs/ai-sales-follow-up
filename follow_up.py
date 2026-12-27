@@ -60,9 +60,10 @@ def ts(value):
 
 
 def candidates():
-    """Contacts last contacted more than AFTER_DAYS ago that are not stopped or finished."""
+    """Contacts with an email, last contacted more than AFTER_DAYS ago, that are not stopped or finished."""
     cutoff = int((dt.datetime.now(dt.UTC) - dt.timedelta(days=AFTER_DAYS)).timestamp() * 1000)
     body = {"filterGroups": [{"filters": [
+        {"propertyName": "email", "operator": "HAS_PROPERTY"},
         {"propertyName": "notes_last_contacted", "operator": "LT", "value": cutoff},
         {"propertyName": "ai_followup_status", "operator": "NOT_IN",
          "values": ["replied", "meeting", "deal", "unsubscribed", "customer", "finished"]},
